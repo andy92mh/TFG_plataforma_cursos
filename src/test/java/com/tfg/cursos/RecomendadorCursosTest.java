@@ -4,6 +4,7 @@ package com.tfg.cursos;
 import com.tfg.cursos.model.Curso;
 import com.tfg.cursos.model.Interes;
 import com.tfg.cursos.model.Usuario;
+import com.tfg.cursos.model.PreferenciaDuracion;
 import com.tfg.cursos.recomender.AfinidadPopularidad;
 import com.tfg.cursos.recomender.AfinidadValoracion;
 import com.tfg.cursos.recomender.RecomendadorCursos;
