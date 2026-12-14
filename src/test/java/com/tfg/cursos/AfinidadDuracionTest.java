@@ -1,6 +1,7 @@
 
 package com.tfg.cursos;
 
+import com.tfg.cursos.model.PreferenciaDuracion;
 import com.tfg.cursos.recomender.AfinidadDuracion;
 import org.junit.jupiter.api.Test;
 

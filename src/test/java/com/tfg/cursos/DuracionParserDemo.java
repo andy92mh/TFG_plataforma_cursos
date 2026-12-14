@@ -2,6 +2,7 @@
 package com.tfg.cursos;
 
 import com.tfg.cursos.recomender.DuracionParser;
+import com.tfg.cursos.model.PreferenciaDuracion;
 
 public class DuracionParserDemo {
 
