@@ -22,6 +22,8 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /**
@@ -353,4 +355,44 @@ class SeguridadWebTest {
         assertThat(top).allSatisfy(c ->
                 assertThat(((Number) c.get("inscritos")).longValue()).isPositive());
     }
+
+    @Test
+    void soloElAdministradorEscribeCursosPorLaApi() throws Exception {
+        // Un profesor ya no puede crear, modificar ni eliminar cursos
+        mvc.perform(post("/api/cursos").with(user("profesor1@demo.com").roles("PROFESOR"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(put("/api/cursos/" + curso.getId()).with(user("profesor1@demo.com").roles("PROFESOR"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(delete("/api/cursos/" + curso.getId()).with(user("profesor1@demo.com").roles("PROFESOR")))
+                .andExpect(status().isForbidden());
+        // El administrador no queda bloqueado: un curso que no existe da 404, no 403
+        mvc.perform(delete("/api/cursos/999999999").with(user(ADMIN).roles("ADMIN")))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void unAlumnoNoPuedeInscribirAOtroNiFijarElProgresoPorLaApi() throws Exception {
+        String paraOtro = "{\"usuarioId\":" + alumno2.getId() + ",\"cursoId\":" + curso.getId() + "}";
+        mvc.perform(post("/api/inscripciones").with(user(ALUMNO).roles("ALUMNO"))
+                        .contentType(MediaType.APPLICATION_JSON).content(paraOtro))
+                .andExpect(status().isForbidden());
+        assertThat(inscripciones.existsByUsuarioIdAndCursoId(alumno2.getId(), curso.getId())).isFalse();
+
+        String propia = "{\"usuarioId\":" + alumno.getId() + ",\"cursoId\":" + curso.getId() + "}";
+        mvc.perform(post("/api/inscripciones").with(user(ALUMNO).roles("ALUMNO"))
+                        .contentType(MediaType.APPLICATION_JSON).content(propia))
+                .andExpect(status().isCreated());
+
+        Inscripcion mia = inscripciones.findByUsuarioId(alumno.getId()).stream()
+                .filter(i -> i.getCurso().getId().equals(curso.getId()))
+                .findFirst().orElseThrow();
+        mvc.perform(put("/api/inscripciones/" + mia.getId() + "/progreso")
+                        .with(user(ALUMNO).roles("ALUMNO"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"progreso\":100}"))
+                .andExpect(status().isForbidden());
+        assertThat(inscripciones.findById(mia.getId()).orElseThrow().getProgreso()).isZero();
+    }
+
 }

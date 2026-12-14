@@ -8,6 +8,7 @@ import com.tfg.cursos.repository.UsuarioRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
 
 import java.util.List;
 
@@ -18,11 +19,13 @@ public class InscripcionController {
     private final InscripcionRepository inscripcionRepository;
     private final UsuarioRepository usuarioRepository;
     private final CursoRepository cursoRepository;
+    private Authentication autenticacion;
 
     public InscripcionController(
             InscripcionRepository inscripcionRepository,
             UsuarioRepository usuarioRepository,
-            CursoRepository cursoRepository) {
+            CursoRepository cursoRepository)
+            {
 
         this.inscripcionRepository = inscripcionRepository;
         this.usuarioRepository = usuarioRepository;
@@ -32,7 +35,8 @@ public class InscripcionController {
     // Crear una inscripción
     @PostMapping
     public ResponseEntity<?> crearInscripcion(
-            @RequestBody InscripcionRequest solicitud) {
+            @RequestBody InscripcionRequest solicitud,
+            Authentication autenticacion) {
 
         var usuario = usuarioRepository.findById(solicitud.getUsuarioId());
         var curso = cursoRepository.findById(solicitud.getCursoId());
@@ -40,6 +44,14 @@ public class InscripcionController {
         if (usuario.isEmpty() || curso.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
+
+        // Solo el propio usuario (o el administrador) puede inscribir
+        boolean esAdmin = autenticacion.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (!esAdmin && !usuario.get().getEmail().equals(autenticacion.getName())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
 
         // Evitar inscripciones duplicadas
         if (inscripcionRepository.existsByUsuarioIdAndCursoId(

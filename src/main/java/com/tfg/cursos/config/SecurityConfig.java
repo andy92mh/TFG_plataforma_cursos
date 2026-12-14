@@ -46,7 +46,10 @@ public class SecurityConfig {
                         // API: cualquiera autenticado consulta el catálogo,
                         // solo profesores y administradores lo modifican
                         .requestMatchers(HttpMethod.GET, "/api/cursos/**").authenticated()
-                        .requestMatchers("/api/cursos/**").hasAnyRole("PROFESOR", "ADMIN")
+                        .requestMatchers("/api/cursos/**").hasRole("ADMIN")
+
+                        // El progreso se calcula solo; fijarlo a mano queda reservado al administrador
+                        .requestMatchers(HttpMethod.PUT, "/api/inscripciones/*/progreso").hasRole("ADMIN")
 
                         // Gestión de usuarios: solo administración
                         .requestMatchers("/api/usuarios/**").hasRole("ADMIN")
