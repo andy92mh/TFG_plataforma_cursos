@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Mi perfil')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+
+
+<main class="pagina">
+
+    <section>
+        <h1>Mi perfil</h1>
+        <p class="resumen">
+            Personaliza tus preferencias para recibir recomendaciones de cursos
+            que se adapten mejor a tus intereses.
+        </p>
+    </section>
+
+    <p class="mensaje-exito"
+       th:if="${mensajeExito != null}"
+       th:text="${mensajeExito}">
+    </p>
+
+    <form th:action="@{/alumno/perfil}" method="post">
+
+        <section>
+            <h2>Mis intereses</h2>
+            <p class="resumen">
+                Selecciona los temas que más te interesan. El recomendador utilizará
+                esta información para encontrar cursos relacionados.
+            </p>
+
+            <div class="intereses">
+                <label class="interes" th:each="interes : ${interesesDisponibles}">
+                    <input type="checkbox"
+                           name="intereses"
+                           th:value="${interes.id}"
+                           th:checked="${usuario.intereses.contains(interes)}">
+                    <span th:text="${interes.nombre}">Interés</span>
+                </label>
+            </div>
+        </section>
+
+        <section>
+            <h2>Duración preferida</h2>
+            <p class="resumen">
+                ¿Qué duración suelen tener los cursos que prefieres realizar?
+            </p>
+
+            <div class="duraciones">
+                <label class="duracion" th:each="preferencia : ${preferenciasDuracion}">
+                    <input type="radio"
+                           name="preferenciaDuracion"
+                           th:value="${preferencia}"
+                           th:checked="${usuario.preferenciaDuracion == preferencia}"
+                           required>
+
+                    <span th:text="${preferencia == T(com.tfg.cursos.PreferenciaDuracion).CORTA
+                                    ? 'Cursos cortos'
+                                    : (preferencia == T(com.tfg.cursos.PreferenciaDuracion).MEDIA
+                                        ? 'Cursos de duración media'
+                                        : 'Cursos largos')}">
+                        Preferencia
+                    </span>
+                </label>
+            </div>
+        </section>
+
+        <div class="acciones-perfil">
+            <button type="submit">Guardar cambios</button>
+        </div>
+
+    </form>
+
+</main>
+</body>
+</html>

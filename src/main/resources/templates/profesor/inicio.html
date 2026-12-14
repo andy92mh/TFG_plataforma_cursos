@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Panel del profesor')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+
+<main class="pagina">
+    <section>
+        <h1>Panel del profesor</h1>
+        <p class="resumen">Consulta tus cursos, cómo avanzan tus alumnos y gestiona los materiales.</p>
+        <ul class="cifras">
+            <li><a href="#mis-cursos"><strong th:text="${totalCursos}">0</strong><span>cursos asignados</span></a></li>
+            <li><a th:href="@{/profesor/inscripciones}"><strong th:text="${totalInscripciones}">0</strong><span>inscripciones en mis cursos</span></a></li>
+        </ul>
+    </section>
+
+
+    <section class="grafico" th:unless="${topCursos.isEmpty()}">
+        <h2>Progreso medio de tus 10 cursos con más inscritos (%)</h2>
+        <p class="pista-grafico">Pulsa una barra para ver los alumnos de ese curso.</p>
+        <div class="grafico__lienzo"><canvas id="gProgreso" aria-label="Progreso medio por curso" role="img"></canvas></div>
+    </section>
+
+    <section id="mis-cursos">
+        <h2>Mis cursos</h2>
+        <!-- Buscador de cursos -->
+        <form th:action="@{/profesor}" method="get"
+              class="filtro" role="search">
+            <input
+                    type="search"
+                    name="buscar"
+                    th:value="${buscar}"
+                    placeholder="Buscar por título o categoría..."
+                    aria-label="Buscar entre mis cursos">
+
+            <button type="submit" class="boton">Buscar</button>
+
+            <a th:if="${!#strings.isEmpty(buscar)}"
+               th:href="@{/profesor}">
+                Limpiar
+            </a>
+        </form>
+
+        <!-- Número de resultados -->
+        <p class="resultado-busqueda"
+           th:unless="${#lists.isEmpty(cursos)}"
+           th:text="'Mostrando ' + ${desde} + '–' + ${hasta} + ' de ' + ${coincidencias} + ' cursos'">
+            Resultados
+        </p>
+
+        <!-- Mensajes cuando no hay resultados -->
+        <p class="vacio"
+           th:if="${cursos.isEmpty() and #strings.isEmpty(buscar)}">
+            Todavía no tienes cursos asignados.
+        </p>
+
+        <p class="vacio"
+           th:if="${cursos.isEmpty() and !#strings.isEmpty(buscar)}">
+            Ningún curso coincide con tu búsqueda.
+        </p>
+
+        <!-- Listado de cursos -->
+        <ul class="lista" th:unless="${cursos.isEmpty()}">
+
+            <li class="fila" th:each="c : ${cursos}">
+
+                <div>
+                <span class="fila__titulo"
+                      th:text="${c.titulo}">Curso</span>
+
+                    <div class="fila__detalle"
+                         th:text="${c.categoria}">
+                        Categoría
+                    </div>
+
+                    <div class="fila__detalle">
+                        <a th:if="${c.inscritos > 0}"
+                           th:href="@{/profesor/cursos/{id}/inscritos(id=${c.id})}"
+                           th:text="${c.inscritos + ' inscritos'}">0 inscritos</a>
+                        <span th:unless="${c.inscritos > 0}">0 inscritos</span>
+                        <span th:text="' · ' + ${c.completados} + ' completados · ' + ${c.materiales} + ' materiales'">Resumen</span>
+                    </div>
+
+                    <p class="acciones acciones--fila">
+                        <a class="boton boton--secundario boton--pequeno"
+                           th:href="@{/profesor/cursos/{id}/materiales(id=${c.id})}">Gestionar materiales</a>
+                    </p>
+                </div>
+
+                <div class="progreso">
+                    <div class="progreso__pista">
+                        <div class="progreso__trazo"
+                             th:style="'width:' + ${c.progresoMedio} + '%'">
+                        </div>
+                    </div>
+
+                    <span class="progreso__texto"
+                          th:text="${c.progresoMedio} + ' % de media'">
+                    0 %
+                </span>
+                </div>
+
+            </li>
+        </ul>
+
+        <!-- Paginación -->
+        <nav class="paginacion" th:if="${paginas > 1}" aria-label="Paginación de cursos">
+            <a th:if="${pagina > 0}"
+               th:href="${base} + 'pagina=' + ${pagina - 1} + '#mis-cursos'">← Anterior</a>
+            <span th:text="'Página ' + ${pagina + 1} + ' de ' + ${paginas}">Página 1 de 1</span>
+            <a th:if="${pagina + 1 < paginas}"
+               th:href="${base} + 'pagina=' + ${pagina + 1} + '#mis-cursos'">Siguiente →</a>
+        </nav>
+    </section>
+
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:src="@{/dashboard.js}"></script>
+<script>
+    if (document.getElementById('gProgreso')) {
+        fetch('/profesor/estadisticas.json', { credentials: 'same-origin' })
+            .then(r => r.json())
+            .then(d => {
+                new Chart(document.getElementById('gProgreso'), {
+                    type: 'bar',
+                    data: {
+                        labels: d.topCursos.map(c => Dashboard.acortar(c.titulo, 32)),
+                        datasets: [{ label: 'Progreso medio (%)',
+                                     data: d.topCursos.map(c => c.progresoMedio),
+                                     backgroundColor: Dashboard.AZUL }]
+                    },
+                    options: Dashboard.interactivo({
+                        indexAxis: 'y', maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { x: { min: 0, max: 100, title: { display: true, text: '% completado' } } }
+                    }, d.topCursos, c => '/profesor/cursos/' + c.id + '/inscritos')
+                });
+            });
+    }
+</script>
+</body>
+</html>

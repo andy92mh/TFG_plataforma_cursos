@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Materiales del curso')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+
+<main class="pagina">
+
+    <a th:href="@{/profesor}">← Volver al panel del profesor</a>
+
+    <section>
+        <h1>Materiales</h1>
+        <p class="resumen" th:text="${curso.titulo}">Curso</p>
+
+        <p th:if="${mensajeExito}" th:text="${mensajeExito}" class="mensaje mensaje--exito"></p>
+        <p th:if="${mensajeError}" th:text="${mensajeError}" class="mensaje mensaje--error"></p>
+    </section>
+
+    <section>
+        <h2>Subir material (PDF, máx. 20 MB)</h2>
+        <form th:action="@{/profesor/cursos/{id}/materiales(id=${curso.id})}"
+              method="post" enctype="multipart/form-data" class="formulario-simple">
+            <div class="campo">
+                <label for="titulo">Título</label>
+                <input type="text" id="titulo" name="titulo" required maxlength="255">
+            </div>
+            <div class="campo">
+                <label for="archivo">Archivo</label>
+                <input type="file" id="archivo" name="archivo" accept=".pdf,application/pdf" required>
+            </div>
+            <div><button type="submit" class="boton">Subir material</button></div>
+        </form>
+    </section>
+
+    <section>
+        <h2>Materiales del curso</h2>
+
+        <p class="vacio" th:if="${materiales.isEmpty()}">Este curso todavía no tiene materiales.</p>
+
+        <ul class="lista" th:unless="${materiales.isEmpty()}">
+            <li class="fila" th:each="m : ${materiales}">
+                <div>
+                    <a class="fila__titulo" target="_blank"
+                       th:href="@{/profesor/cursos/{c}/materiales/{m}/ver(c=${curso.id},m=${m.id})}"
+                       th:text="${m.titulo}">Material</a>
+                    <div class="fila__detalle"
+                         th:text="${m.nombreOriginal} + ' · ' + ${#temporals.format(m.fechaSubida, 'dd/MM/yyyy HH:mm')}">Archivo</div>
+                </div>
+                <form method="post"
+                      th:action="@{/profesor/cursos/{c}/materiales/{m}/eliminar(c=${curso.id},m=${m.id})}"
+                      onsubmit="return confirm('¿Eliminar este material?');">
+                    <button type="submit" class="boton boton--peligro boton--pequeno">Eliminar</button>
+                </form>
+            </li>
+        </ul>
+    </section>
+
+</main>
+</body>
+</html>

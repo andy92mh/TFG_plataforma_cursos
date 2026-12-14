@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Valorar curso')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+
+<main class="pagina">
+
+    <a th:href="@{/alumno/cursos/{id}(id=${curso.id})}">← Volver al curso</a>
+
+    <section>
+        <h1>Valorar curso</h1>
+        <p class="resumen" th:text="${curso.titulo}">Curso</p>
+        <p>Valoración actual:
+            <strong th:text="${curso.valoracion != null ? curso.valoracion : 'sin valoraciones'}">—</strong>
+            <span th:if="${curso.numeroValoraciones != null}"
+                  th:text="'(' + ${curso.numeroValoraciones} + ' valoraciones)'"></span>
+        </p>
+
+        <form method="post" th:action="@{/alumno/cursos/{id}/valorar(id=${curso.id})}" class="formulario-simple">
+            <div class="campo">
+                <label for="puntuacion">Tu puntuación</label>
+                <select id="puntuacion" name="puntuacion" required>
+                    <option th:each="p : ${#numbers.sequence(5, 1, -1)}"
+                            th:value="${p}"
+                            th:text="${p} + (${p} == 1 ? ' estrella' : ' estrellas')"
+                            th:selected="${anterior != null and anterior.puntuacion == p}">5</option>
+                </select>
+            </div>
+            <div class="campo">
+                <label for="comentario">Comentario (opcional)</label>
+                <textarea id="comentario" name="comentario" rows="3" maxlength="500"
+                          th:text="${anterior != null ? anterior.comentario : ''}"></textarea>
+            </div>
+            <div><button type="submit" class="boton" th:text="${anterior != null ? 'Actualizar valoración' : 'Enviar valoración'}">Enviar</button></div>
+        </form>
+    </section>
+
+</main>
+</body>
+</html>

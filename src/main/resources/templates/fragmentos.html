@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="cabeza(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' - Cursos'">Cursos</title>
+    <link rel="stylesheet" th:href="@{/app.css}">
+    <script>
+        /* Al volver con el boton "atras" el navegador puede mostrar una copia
+           antigua de la pagina (con el progreso sin actualizar): se recarga. */
+        window.addEventListener('pageshow', e => { if (e.persisted) window.location.reload(); });
+    </script>
+</head>
+
+<body>
+<header class="cabecera" th:fragment="cabecera">
+    <div class="cabecera__interior">
+
+        <a class="marca" th:href="@{/}">Cursos</a>
+
+        <!-- Navegación del alumno -->
+        <nav class="navegacion"
+             th:if="${rolActual == 'ALUMNO'}">
+
+            <a th:href="@{/alumno}" class="navegacion__enlace">
+                Inicio
+            </a>
+
+            <a th:href="@{/alumno/mis-cursos}" class="navegacion__enlace">
+                Mis cursos
+            </a>
+
+            <a th:href="@{/alumno/cursos}" class="navegacion__enlace">
+                Explorar cursos
+            </a>
+            <a th:href="@{/alumno/perfil}" class="navegacion__enlace">
+                Mi perfil
+            </a>
+
+        </nav>
+
+        <!-- Buscador de cursos -->
+        <form class="buscador"
+              th:if="${rolActual == 'ALUMNO'}"
+              th:action="@{/alumno/cursos}"
+              method="get">
+
+            <input type="search"
+                   name="buscar"
+                   placeholder="Buscar cursos..."
+                   aria-label="Buscar cursos">
+
+            <button type="submit" aria-label="Buscar">
+                <span>&#128269;</span>
+            </button>
+
+        </form>
+
+        <!-- Información de sesión -->
+        <div class="sesion">
+            <span>
+                <span th:text="${correoActual}">correo</span>,
+                <span th:text="${rolActual == 'ADMIN' ? 'administrador'
+                                : (rolActual == 'PROFESOR' ? 'profesor' : 'alumno')}">rol</span>
+            </span>
+
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="enlace">
+                    Cerrar sesión
+                </button>
+            </form>
+        </div>
+
+    </div>
+</header>
+</body>
+</html>

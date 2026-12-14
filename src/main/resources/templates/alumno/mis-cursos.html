@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Mis cursos')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+
+<main class="pagina">
+
+    <section>
+        <h1>Mis cursos</h1>
+        <p class="resumen">
+            Aquí puedes consultar los cursos en los que estás inscrito y tu progreso.
+        </p>
+    </section>
+
+    <section th:if="${inscripciones.isEmpty()}">
+        <p class="vacio">
+            Todavía no estás inscrito en ningún curso.
+            Explora el catálogo para encontrar uno que te interese.
+        </p>
+        <a th:href="@{/alumno/cursos}">Explorar cursos</a>
+    </section>
+
+    <section th:unless="${inscripciones.isEmpty()}">
+        <ul class="lista">
+            <li class="fila" th:each="i : ${inscripciones}">
+                <div>
+                    <a class="fila__titulo"
+                       th:href="@{/alumno/cursos/{id}(id=${i.curso.id})}"
+                       th:text="${i.curso.titulo}">
+                        Título del curso
+                    </a>
+                    <div class="fila__detalle"
+                         th:text="${i.estado.name() == 'COMPLETADO' ? 'Completado'
+                                   : (i.estado.name() == 'EN_CURSO' ? 'En curso' : 'Inscrito')}">
+                        Estado
+                    </div>
+                    <div class="fila__detalle">
+                        <a th:href="@{/alumno/cursos/{id}/materiales(id=${i.curso.id})}">Materiales</a>
+                        <span th:if="${i.estado.name() == 'COMPLETADO'}">
+                            ·
+                            <a th:href="@{/alumno/cursos/{id}/valorar(id=${i.curso.id})}">Valorar curso</a>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="progreso">
+                    <div class="progreso__pista">
+                        <div class="progreso__trazo"
+                             th:style="'width:' + ${i.progreso} + '%'">
+                        </div>
+                    </div>
+                    <span class="progreso__texto"
+                          th:text="${i.progreso} + ' %'">
+                        0 %
+                    </span>
+                </div>
+            </li>
+        </ul>
+    </section>
+
+</main>
+</body>
+</html>

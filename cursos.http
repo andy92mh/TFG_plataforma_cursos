@@ -1,0 +1,119 @@
+### Consultar los primeros 10 cursos
+GET http://localhost:8080/api/cursos?page=0&size=10
+
+### Buscar cursos de Python
+GET http://localhost:8080/api/cursos/buscar?titulo=Python
+
+### Consultar un curso por su ID
+GET http://localhost:8080/api/cursos/1
+
+###
+GET http://localhost:8080/api/cursos/8093
+
+### Crear un curso nuevo
+POST http://localhost:8080/api/cursos
+Content-Type: application/json
+
+{
+  "titulo": "Introducción a Java",
+  "categoria": "Computer Science",
+  "idioma": "English",
+  "plataforma": "Coursera",
+  "nivel": "Beginner",
+  "duracion": "4 weeks"
+}
+
+### Modificar un curso
+PUT http://localhost:8080/api/cursos/1
+Content-Type: application/json
+
+{
+  "titulo": "Java avanzado",
+  "categoria": "Computer Science",
+  "idioma": "English",
+  "plataforma": "Coursera",
+  "nivel": "Advanced",
+  "duracion": "8 weeks"
+}
+
+### Eliminar un curso
+DELETE http://localhost:8080/api/cursos/8093
+
+### Crear un alumno de prueba
+POST http://localhost:8080/api/usuarios
+Content-Type: application/json
+
+{
+  "nombre": "Alumno Prueba",
+  "email": "alumno.prueba@tfg.com",
+  "password": "prueba123",
+  "rol": "ALUMNO"
+}
+
+### Crear un alumno de prueba 2
+POST http://localhost:8080/api/usuarios
+Content-Type: application/json
+
+{
+  "nombre": "Alumno Prueba2",
+  "email": "alumno.prueba2@tfg.com",
+  "password": "prueba2_123",
+  "rol": "ALUMNO"
+}
+
+### Consultar el alumno creado
+GET http://localhost:8080/api/usuarios/1
+
+### Crear inscripción
+POST http://localhost:8080/api/inscripciones
+Content-Type: application/json
+
+{
+  "usuarioId": 1,
+  "cursoId": 1
+}
+
+### Crear inscripción 2
+POST http://localhost:8080/api/inscripciones
+Content-Type: application/json
+
+{
+  "usuarioId": 1,
+  "cursoId": 10
+}
+
+### Consultar inscripciones del alumno
+GET http://localhost:8080/api/inscripciones/usuario/1
+
+### Consultar alumnos inscritos en el curso
+GET http://localhost:8080/api/inscripciones/curso/1
+
+### Actualizar progreso de una inscripción
+PUT http://localhost:8080/api/inscripciones/1/progreso
+Content-Type: application/json
+
+{
+  "progreso": 60
+}
+
+### Actualizar progreso de una inscripción - finalizado
+PUT http://localhost:8080/api/inscripciones/1/progreso
+Content-Type: application/json
+
+{
+  "progreso": 100
+}
+
+### Actualizar progreso de una inscripción - Incorrecto
+PUT http://localhost:8080/api/inscripciones/1/progreso
+Content-Type: application/json
+
+{
+  "progreso": 120
+}
+
+### Consultar progreso de una inscripción
+GET http://localhost:8080/api/inscripciones/usuario/1
+
+### Consultar las inscripciones de un curso
+GET http://localhost:8080/api/inscripciones/curso/1

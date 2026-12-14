@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Detalle')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+
+<main class="pagina">
+
+    <a th:href="${volverUrl}" th:text="${volverTexto}">← Volver</a>
+
+    <section>
+        <h1 th:text="${titulo}">Listado</h1>
+        <p class="resumen" th:text="${subtitulo}">Resumen</p>
+    </section>
+
+    <section>
+        <p class="vacio" th:if="${resultado.filas.isEmpty()}">
+            No hay resultados para este filtro.
+        </p>
+
+        <div class="tabla-contenedor" th:unless="${resultado.filas.isEmpty()}">
+            <table class="tabla">
+                <thead>
+                <tr>
+                    <th th:each="columna : ${resultado.columnas}" th:text="${columna}">Columna</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="fila : ${resultado.filas}">
+                    <td th:each="celda, estado : ${fila.celdas}">
+                        <a th:if="${estado.first and fila.enlace != null}"
+                           th:href="${fila.enlace}" th:text="${celda}">Celda</a>
+                        <span th:unless="${estado.first and fila.enlace != null}"
+                              th:text="${celda}">Celda</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <nav class="paginacion" th:if="${resultado.paginas > 1}" aria-label="Paginación">
+            <a th:if="${resultado.pagina > 0}"
+               th:href="${base} + 'pagina=' + ${resultado.pagina - 1}">← Anterior</a>
+            <span th:text="'Página ' + ${resultado.pagina + 1} + ' de ' + ${resultado.paginas}">Página 1 de 1</span>
+            <a th:if="${resultado.pagina + 1 < resultado.paginas}"
+               th:href="${base} + 'pagina=' + ${resultado.pagina + 1}">Siguiente →</a>
+        </nav>
+    </section>
+
+</main>
+</body>
+</html>

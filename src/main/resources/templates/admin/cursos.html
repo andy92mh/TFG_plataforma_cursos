@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Gestión de cursos')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+
+<main class="pagina">
+
+    <h1>Gestión de cursos</h1>
+    <p class="resumen">Administra el catálogo completo de la plataforma.</p>
+
+    <div th:if="${mensajeExito}" th:text="${mensajeExito}" class="mensaje-exito"></div>
+    <div th:if="${mensajeError}" th:text="${mensajeError}" class="mensaje mensaje--error"></div>
+
+    <a th:href="@{/admin/cursos/nuevo}" class="boton">
+        + Crear nuevo curso
+    </a>
+
+    <form method="get" th:action="@{/admin/cursos}" class="filtro" role="search">
+        <input type="search" name="buscar" th:value="${buscar}"
+               placeholder="Buscar por título o categoría...">
+        <button type="submit" class="boton">Buscar</button>
+        <a th:href="@{/admin/cursos}">Limpiar</a>
+    </form>
+
+    <p th:text="${paginaCursos.totalElements + ' cursos encontrados'}"></p>
+
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead>
+            <tr>
+                <th>Curso</th>
+                <th>Categoría</th>
+                <th>Plataforma</th>
+                <th>Profesor</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="curso : ${paginaCursos.content}">
+                <td th:text="${curso.titulo}"></td>
+                <td th:text="${curso.categoria}"></td>
+                <td th:text="${curso.plataforma}"></td>
+                <td th:text="${curso.profesor != null ? curso.profesor.nombre : 'Sin asignar'}"></td>
+                <td>
+                    <a class="boton boton--secundario boton--pequeno"
+                       th:href="@{/admin/cursos/{id}/editar(id=${curso.id})}">
+                        Editar
+                    </a>
+
+                    <form th:action="@{/admin/cursos/{id}/eliminar(id=${curso.id})}"
+                          method="post" style="display:inline"
+                          onsubmit="return confirm('¿Seguro que deseas eliminar este curso?')">
+                        <button type="submit" class="boton boton--peligro boton--pequeno">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav class="paginacion" th:if="${paginaCursos.totalPages > 1}">
+        <a th:if="${paginaCursos.hasPrevious()}"
+           th:href="@{/admin/cursos(pagina=${paginaCursos.number - 1},buscar=${buscar})}">
+            Anterior
+        </a>
+
+        <span th:text="'Página ' + (paginaCursos.number + 1) +
+                       ' de ' + paginaCursos.totalPages"></span>
+
+        <a th:if="${paginaCursos.hasNext()}"
+           th:href="@{/admin/cursos(pagina=${paginaCursos.number + 1},buscar=${buscar})}">
+            Siguiente
+        </a>
+    </nav>
+
+    <p><a th:href="@{/admin}">Volver al panel de administración</a></p>
+
+</main>
+
+
+</body>
+</html>

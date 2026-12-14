@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Explorar cursos')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+
+<main class="pagina">
+
+    <section>
+        <h1>Explorar cursos</h1>
+        <p class="resumen">
+            Descubre nuevos cursos y encuentra el que mejor se adapta a ti.
+        </p>
+
+        <form method="get" th:action="@{/alumno/cursos}" class="filtro" role="search">
+            <input type="search"
+                   name="buscar"
+                   placeholder="Buscar por título o categoría..."
+                   th:value="${buscar}">
+            <button type="submit" class="boton">Buscar</button>
+            <a th:href="@{/alumno/cursos}">Limpiar</a>
+        </form>
+    </section>
+
+    <section>
+        <p class="resumen" th:unless="${cursos.isEmpty()}"
+           th:text="'Mostrando ' + ${desde} + '–' + ${hasta} + ' de ' + ${total} + ' cursos'">
+            Cursos encontrados
+        </p>
+
+        <p class="vacio" th:if="${cursos.isEmpty()}">
+            No se han encontrado cursos.
+        </p>
+
+        <ul class="lista" th:unless="${cursos.isEmpty()}">
+            <li class="fila" th:each="curso : ${cursos}">
+                <div>
+                    <a class="fila__titulo"
+                       th:href="@{/alumno/cursos/{id}(id=${curso.id})}"
+                       th:text="${curso.titulo}">
+                        Título del curso
+                    </a>
+
+                    <div class="fila__detalle">
+                        <span th:text="${curso.categoria}">Categoría</span>
+                        <span th:if="${curso.duracion != null}"
+                              th:text="' · ' + ${curso.duracion}"></span>
+                        <span th:if="${curso.valoracion != null}"
+                              th:text="' · Valoración ' + ${curso.valoracion}"></span>
+                    </div>
+                </div>
+
+                <div>
+                    <a th:if="${cursosInscritos.contains(curso.id)}"
+                       th:href="@{/alumno/cursos/{id}(id=${curso.id})}">
+                        Ya inscrito
+                    </a>
+                    <a th:unless="${cursosInscritos.contains(curso.id)}"
+                       th:href="@{/alumno/cursos/{id}(id=${curso.id})}">
+                        Ver curso
+                    </a>
+                </div>
+            </li>
+        </ul>
+
+        <nav class="paginacion" th:if="${paginas > 1}" aria-label="Paginación del catálogo">
+            <a th:if="${pagina > 0}" th:href="${base} + 'pagina=0'">« Primera</a>
+            <a th:if="${pagina > 0}" th:href="${base} + 'pagina=' + ${pagina - 1}">← Anterior</a>
+            <span th:text="'Página ' + ${pagina + 1} + ' de ' + ${paginas}">Página 1 de 1</span>
+            <a th:if="${pagina + 1 < paginas}" th:href="${base} + 'pagina=' + ${pagina + 1}">Siguiente →</a>
+            <a th:if="${pagina + 1 < paginas}" th:href="${base} + 'pagina=' + ${paginas - 1}">Última »</a>
+        </nav>
+    </section>
+
+</main>
+</body>
+</html>

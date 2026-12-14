@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Mi panel')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+
+<main class="pagina">
+
+    <section>
+        <h1 th:text="'Hola, ' + ${usuario.nombre}">Hola</h1>
+
+        <p class="resumen" th:if="${inscripciones.isEmpty()}">
+            Todavía no estás inscrito en ningún curso.
+            Empieza por las recomendaciones de abajo.
+        </p>
+
+        <ul class="cifras" th:unless="${inscripciones.isEmpty()}">
+            <li>
+                <a th:href="@{/alumno/detalle/cursos}">
+                    <strong th:text="${totalInscritos}">0</strong>
+                    <span>cursos inscritos</span>
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/alumno/detalle/cursos(estado='EN_CURSO')}">
+                    <strong th:text="${enCurso}">0</strong>
+                    <span>en curso</span>
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/alumno/detalle/cursos(estado='COMPLETADO')}">
+                    <strong th:text="${completados}">0</strong>
+                    <span>completados</span>
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/alumno/detalle/valoraciones}">
+                    <strong th:text="${valorados}">0</strong>
+                    <span>valorados</span>
+                </a>
+            </li>
+            <li>
+                <strong th:text="${progresoMedio} + ' %'">0 %</strong>
+                <span>de progreso medio</span>
+            </li>
+        </ul>
+
+        <p class="resumen" th:unless="${inscripciones.isEmpty()}">
+            Pulsa una cifra o una gráfica para ver tus cursos con su profesor,
+            tu progreso y la puntuación que diste a cada uno.
+        </p>
+    </section>
+
+    <section class="graficos" th:unless="${inscripciones.isEmpty()}">
+
+        <div class="grafico">
+            <h2>Estado de mis cursos</h2>
+            <p class="pista-grafico">Pulsa un sector para ver esos cursos.</p>
+            <div class="grafico__lienzo">
+                <canvas id="gEstados" aria-label="Estado de mis cursos" role="img"></canvas>
+            </div>
+        </div>
+
+        <div class="grafico">
+            <h2>Mis valoraciones (de 1 a 5)</h2>
+            <div th:if="${valorados > 0}">
+                <p class="pista-grafico">Pulsa una barra para ver los cursos que puntuaste así.</p>
+                <div class="grafico__lienzo">
+                    <canvas id="gPuntuaciones" aria-label="Cursos valorados por puntuación" role="img"></canvas>
+                </div>
+            </div>
+            <p class="vacio" th:unless="${valorados > 0}">
+                Aún no has valorado ningún curso. Podrás hacerlo al completar uno.
+            </p>
+        </div>
+
+    </section>
+
+    <section>
+        <h2>Recomendados para ti</h2>
+        <p class="resumen">
+            Según tus intereses, la duración que prefieres y la valoración de cada curso.
+        </p>
+
+        <p class="vacio" th:if="${recomendaciones.isEmpty()}">
+            Aún no hay recomendaciones. Añade intereses a tu perfil para recibirlas.
+        </p>
+
+        <ol class="lista" th:unless="${recomendaciones.isEmpty()}">
+            <li class="fila" th:each="r : ${recomendaciones}">
+                <div>
+                    <a class="fila__titulo"
+                       th:href="@{/alumno/cursos/{id}(id=${r.id})}"
+                       th:text="${r.titulo}">
+                        Título del curso
+                    </a>
+
+                    <div class="fila__detalle">
+                        <span th:text="${r.categoria}">Categoría</span>
+
+                        <span th:if="${r.duracion != null and !r.duracion.isBlank()}"
+                              th:text="'. ' + ${r.duracion}">Duración</span>
+
+                        <span th:if="${r.valoracion != null}"
+                              th:text="'. Valoración ' + ${r.valoracion}">
+                            Valoración
+                        </span>
+                    </div>
+                </div>
+
+                <div class="afinidad">
+                    <span th:text="${#numbers.formatDecimal(r.puntuacion * 100, 1, 0)} + ' %'">
+                        80 %
+                    </span>
+                    <small>de afinidad</small>
+                </div>
+            </li>
+        </ol>
+    </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:src="@{/dashboard.js}"></script>
+<script>
+    if (document.getElementById('gEstados')) {
+        fetch('/alumno/estadisticas.json', { credentials: 'same-origin' })
+            .then(r => r.json())
+            .then(d => {
+                const q = encodeURIComponent;
+
+                Dashboard.rosca('gEstados', d.porEstado, Dashboard.nombreEstado,
+                    x => '/alumno/detalle/cursos?estado=' + q(x.etiqueta));
+
+                if (document.getElementById('gPuntuaciones')) {
+                    Dashboard.barras('gPuntuaciones', d.misPuntuaciones, 'Cursos valorados', false,
+                        x => x.valor > 0 ? '/alumno/detalle/valoraciones?puntuacion=' + q(x.etiqueta) : null);
+                }
+
+                if (document.getElementById('gProgreso')) {
+                    new Chart(document.getElementById('gProgreso'), {
+                        type: 'bar',
+                        data: {
+                            labels: d.progresoCursos.map(c => Dashboard.acortar(c.titulo, 32)),
+                            datasets: [{ label: 'Progreso (%)',
+                                         data: d.progresoCursos.map(c => c.progreso),
+                                         backgroundColor: Dashboard.AZUL }]
+                        },
+                        options: Dashboard.interactivo({
+                            indexAxis: 'y', maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            scales: { x: { min: 0, max: 100, title: { display: true, text: '% completado' } } }
+                        }, d.progresoCursos, c => '/alumno/cursos/' + c.id + '/materiales')
+                    });
+                }
+            });
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragmentos :: cabeza('Gestión de cursos')}"></head>
+
+<body>
+
+<header th:replace="~{fragmentos :: cabecera}"></header>
+
+<main class="pagina">
+
+    <section>
+        <h1 th:text="${curso.id == null ? 'Crear nuevo curso' : 'Editar curso'}">
+            Gestión de cursos
+        </h1>
+
+        <p class="resumen">
+            Introduce o modifica la información del curso y asigna un profesor.
+        </p>
+    </section>
+
+    <div th:if="${mensajeError}" class="alerta alerta-error"
+         th:text="${mensajeError}"></div>
+
+    <form th:action="@{/admin/cursos/guardar}"
+          th:object="${curso}"
+          method="post"
+          class="formulario">
+
+        <input type="hidden" th:field="*{id}">
+
+        <div class="campo">
+            <label for="titulo">Título del curso *</label>
+            <input type="text" id="titulo" th:field="*{titulo}" required>
+        </div>
+
+        <div class="campo">
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" th:field="*{descripcion}" rows="4"></textarea>
+        </div>
+
+        <div class="campo">
+            <label for="url">URL del curso</label>
+            <input type="text" id="url" th:field="*{url}">
+        </div>
+
+        <div class="fila-campos">
+            <div class="campo">
+                <label for="categoria">Categoría</label>
+                <input type="text" id="categoria" th:field="*{categoria}">
+            </div>
+
+            <div class="campo">
+                <label for="subCategoria">Subcategoría</label>
+                <input type="text" id="subCategoria" th:field="*{subCategoria}">
+            </div>
+        </div>
+
+        <div class="fila-campos">
+            <div class="campo">
+                <label for="tipoCurso">Tipo de curso</label>
+                <input type="text" id="tipoCurso" th:field="*{tipoCurso}">
+            </div>
+
+            <div class="campo">
+                <label for="idioma">Idioma</label>
+                <input type="text" id="idioma" th:field="*{idioma}">
+            </div>
+        </div>
+
+        <div class="campo">
+            <label for="habilidades">Habilidades</label>
+            <textarea id="habilidades" th:field="*{habilidades}" rows="3"></textarea>
+        </div>
+
+        <div class="campo">
+            <label for="instructores">Instructores</label>
+            <input type="text" id="instructores" th:field="*{instructores}">
+        </div>
+
+        <div class="fila-campos">
+            <div class="campo">
+                <label for="valoracion">Valoración</label>
+                <input type="number" id="valoracion" th:field="*{valoracion}"
+                       min="0" max="5" step="0.1">
+            </div>
+
+            <div class="campo">
+                <label for="numeroValoraciones">Número de valoraciones</label>
+                <input type="number" id="numeroValoraciones"
+                       th:field="*{numeroValoraciones}" min="0">
+            </div>
+        </div>
+
+        <div class="fila-campos">
+            <div class="campo">
+                <label for="numeroVisualizaciones">Visualizaciones</label>
+                <input type="number" id="numeroVisualizaciones"
+                       th:field="*{numeroVisualizaciones}" min="0">
+            </div>
+
+            <div class="campo">
+                <label for="duracion">Duración</label>
+                <input type="text" id="duracion" th:field="*{duracion}">
+            </div>
+        </div>
+
+        <div class="fila-campos">
+            <div class="campo">
+                <label for="plataforma">Plataforma</label>
+                <input type="text" id="plataforma" th:field="*{plataforma}">
+            </div>
+
+            <div class="campo">
+                <label for="nivel">Nivel</label>
+                <input type="text" id="nivel" th:field="*{nivel}">
+            </div>
+        </div>
+
+        <div class="campo">
+            <label for="profesorId">Profesor asignado</label>
+
+            <select id="profesorId" name="profesorId">
+                <option value="">Sin profesor asignado</option>
+
+                <option th:each="profesor : ${profesores}"
+                        th:value="${profesor.id}"
+                        th:text="${profesor.nombre + ' (' + profesor.email + ')'}"
+                        th:selected="${curso.profesor != null and curso.profesor.id == profesor.id}">
+                </option>
+            </select>
+        </div>
+
+        <div class="acciones-formulario">
+            <button type="submit" class="boton-principal">
+                Guardar curso
+            </button>
+
+            <a th:href="@{/admin}" class="boton-secundario">
+                Cancelar
+            </a>
+        </div>
+
+    </form>
+
+</main>
+
+<style>
+    .formulario {
+        max-width: 850px;
+        margin: 25px 0;
+        padding: 25px;
+        background: var(--hoja);
+        border: 1px solid var(--linea);
+        border-radius: 10px;
+    }
+
+    .campo {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        margin-bottom: 18px;
+        flex: 1;
+    }
+
+    .campo label {
+        font-weight: 600;
+    }
+
+    .campo input,
+    .campo textarea,
+    .campo select {
+        padding: 11px;
+        border: 1px solid #d5dce5;
+        border-radius: 6px;
+        font: inherit;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .fila-campos {
+        display: flex;
+        gap: 20px;
+    }
+
+    .acciones-formulario {
+        display: flex;
+        gap: 12px;
+        margin-top: 25px;
+    }
+
+    .boton-principal,
+    .boton-secundario {
+        padding: 11px 18px;
+        border-radius: 6px;
+        text-decoration: none;
+        cursor: pointer;
+        font: inherit;
+        border: none;
+    }
+
+    .boton-principal {
+        background: #2457a7;
+        color: white;
+    }
+
+    .boton-secundario {
+        background: #e8edf4;
+        color: #263238;
+    }
+
+    .alerta-error {
+        color: #842029;
+        background: #f8d7da;
+        padding: 12px;
+        border-radius: 6px;
+    }
+
+    @media (max-width: 650px) {
+        .fila-campos {
+            flex-direction: column;
+            gap: 0;
+        }
+    }
+</style>
+
+</body>
+</html>

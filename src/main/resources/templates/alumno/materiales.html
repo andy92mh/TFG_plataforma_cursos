@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Materiales')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+
+<main class="pagina" id="materiales"
+      th:attr="data-estado-url=@{/alumno/cursos/{id}/materiales/estado.json(id=${curso.id})}">
+
+    <a th:href="@{/alumno/cursos/{id}(id=${curso.id})}">← Volver al curso</a>
+
+    <section>
+        <h1 th:text="${curso.titulo}">Curso</h1>
+        <p class="resumen">Materiales del curso</p>
+
+        <div class="progreso">
+            <div class="progreso__pista">
+                <div class="progreso__trazo" id="trazo" th:style="'width:' + ${progreso} + '%'"></div>
+            </div>
+            <span class="progreso__texto" id="porcentaje" th:text="${progreso} + ' %'">0 %</span>
+        </div>
+
+        <p id="completado" th:hidden="${progreso < 100}">
+            Has completado el curso.
+            <a th:href="@{/alumno/cursos/{id}/valorar(id=${curso.id})}">Valorar curso</a>
+        </p>
+    </section>
+
+    <section th:if="${materiales.isEmpty()}">
+        <p class="vacio">El profesor todavía no ha subido materiales a este curso.</p>
+    </section>
+
+    <section th:unless="${materiales.isEmpty()}">
+        <ul class="lista">
+            <li class="fila" th:each="m : ${materiales}">
+                <div>
+                    <a class="fila__titulo" target="_blank"
+                       th:href="@{/alumno/cursos/{c}/materiales/{m}/ver(c=${curso.id},m=${m.id})}"
+                       th:text="${m.titulo}">Material</a>
+                    <div class="fila__detalle" th:attr="data-material=${m.id}"
+                         th:text="${vistos.contains(m.id) ? 'Consultado' : 'Sin consultar'}">Estado</div>
+                </div>
+            </li>
+        </ul>
+    </section>
+
+</main>
+
+<script>
+    /* Los PDF se abren en otra pestana. Al volver a esta, o cada pocos
+       segundos mientras esta visible, se pide el estado y se actualiza
+       el progreso sin recargar la pagina. */
+    (function () {
+        const raiz = document.getElementById('materiales');
+        const url = raiz.dataset.estadoUrl;
+        const trazo = document.getElementById('trazo');
+        const porcentaje = document.getElementById('porcentaje');
+        const completado = document.getElementById('completado');
+
+        async function refrescar() {
+            try {
+                const r = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
+                if (!r.ok) return;
+                const d = await r.json();
+                trazo.style.width = d.progreso + '%';
+                porcentaje.textContent = d.progreso + ' %';
+                completado.hidden = !d.completado;
+                document.querySelectorAll('[data-material]').forEach(el => {
+                    el.textContent = d.vistos.includes(Number(el.dataset.material))
+                        ? 'Consultado' : 'Sin consultar';
+                });
+            } catch (e) { /* sin conexion: se reintenta en el siguiente ciclo */ }
+        }
+
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) refrescar(); });
+        window.addEventListener('focus', refrescar);
+        setInterval(() => { if (!document.hidden) refrescar(); }, 5000);
+    })();
+</script>
+</body>
+</html>

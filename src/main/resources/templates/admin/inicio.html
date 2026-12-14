@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Panel de administración')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+
+<main class="pagina">
+    <section>
+        <h1>Panel de administración</h1>
+        <p class="resumen">Pulsa una cifra o una gráfica para ver el listado que hay detrás.</p>
+        <ul class="cifras">
+            <li><a th:href="@{/admin/detalle/cursos}"><strong th:text="${totalCursos}">0</strong><span>cursos en el catálogo</span></a></li>
+            <li><a th:href="@{/admin/detalle/usuarios}"><strong th:text="${totalUsuarios}">0</strong><span>usuarios</span></a></li>
+            <li><a th:href="@{/admin/detalle/inscripciones}"><strong th:text="${totalInscripciones}">0</strong><span>inscripciones</span></a></li>
+            <li><a th:href="@{/admin/detalle/inscripciones(estado='COMPLETADO')}"><strong th:text="${totalCompletadas}">0</strong><span>cursos completados</span></a></li>
+            <li><a th:href="@{/admin/detalle/cursos(orden='valoracion')}"><strong th:text="${valoracionMedia}">0</strong><span>valoración media</span></a></li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Gestión del catálogo</h2>
+        <p>Administra los cursos disponibles en la plataforma.</p>
+
+        <p class="acciones">
+            <a class="boton" th:href="@{/admin/cursos}">Gestionar cursos</a>
+            <a class="boton boton--secundario" th:href="@{/admin/cursos/nuevo}">+ Crear curso</a>
+        </p>
+    </section>
+
+
+    <section class="graficos">
+        <div class="grafico">
+            <h2>Inscripciones por categoría</h2>
+            <div class="grafico__lienzo"><canvas id="gCategorias" aria-label="Inscripciones por categoría" role="img"></canvas></div>
+        </div>
+        <div class="grafico">
+            <h2>Estado de las inscripciones</h2>
+            <div class="grafico__lienzo"><canvas id="gEstados" aria-label="Estado de las inscripciones" role="img"></canvas></div>
+        </div>
+        <div class="grafico">
+            <h2>Cursos con más inscripciones</h2>
+            <div class="grafico__lienzo"><canvas id="gTop" aria-label="Cursos con más inscripciones" role="img"></canvas></div>
+        </div>
+        <div class="grafico">
+            <h2>Usuarios por rol</h2>
+            <div class="grafico__lienzo"><canvas id="gRoles" aria-label="Usuarios por rol" role="img"></canvas></div>
+        </div>
+    </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:src="@{/dashboard.js}"></script>
+<script>
+    fetch('/admin/estadisticas.json', { credentials: 'same-origin' })
+        .then(r => r.json())
+        .then(d => {
+            const q = encodeURIComponent;
+            Dashboard.barras('gCategorias', d.inscripcionesPorCategoria, 'Inscripciones', true,
+                x => '/admin/detalle/cursos?categoria=' + q(x.etiqueta));
+            Dashboard.rosca('gEstados', d.inscripcionesPorEstado, Dashboard.nombreEstado,
+                x => '/admin/detalle/inscripciones?estado=' + q(x.etiqueta));
+            Dashboard.barras('gTop', d.cursosMasInscritos, 'Inscripciones', true,
+                x => '/admin/detalle/inscripciones?cursoId=' + q(x.id));
+            Dashboard.rosca('gRoles', d.usuariosPorRol, Dashboard.nombreRol,
+                x => '/admin/detalle/usuarios?rol=' + q(x.etiqueta));
+        });
+</script>
+</body>
+</html>

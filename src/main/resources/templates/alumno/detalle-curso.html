@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Detalle del curso')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+
+<main class="pagina">
+
+    <a th:href="@{/alumno/cursos}">← Volver al catálogo</a>
+
+    <section>
+        <h1 th:text="${curso.titulo}">Título del curso</h1>
+        <p class="resumen">
+            <span th:text="${#strings.isEmpty(curso.categoria) ? 'Sin categoría' : curso.categoria}">Categoría</span>
+            <span th:unless="${#strings.isEmpty(curso.subCategoria)}"
+                  th:text="' · ' + ${curso.subCategoria}">Subcategoría</span>
+        </p>
+    </section>
+
+    <p th:if="${mensaje != null}" class="aviso" th:text="${mensaje}">Mensaje</p>
+
+    <div class="curso-detalle">
+
+        <!-- Columna principal: que es el curso -->
+        <div class="curso-principal">
+
+            <section th:unless="${#strings.isEmpty(curso.descripcion)}">
+                <h2>Descripción</h2>
+                <p th:text="${curso.descripcion}">Descripción</p>
+            </section>
+
+            <section th:unless="${habilidades.isEmpty()}">
+                <h2>Habilidades que se trabajan</h2>
+                <ul class="etiquetas">
+                    <li th:each="h : ${habilidades}" th:text="${h}">Habilidad</li>
+                </ul>
+            </section>
+
+        </div>
+
+        <!-- Columna lateral: valoracion, ficha y matricula -->
+        <aside class="curso-lateral">
+
+            <div class="tarjeta">
+                <h2>Valoración</h2>
+                <p class="valoracion">
+                    <strong th:text="${curso.valoracion != null ? #numbers.formatDecimal(curso.valoracion, 1, 2) : '—'}">—</strong>
+                    <span>de 5</span>
+                </p>
+                <p class="dato-suave"
+                   th:if="${curso.numeroValoraciones != null and curso.numeroValoraciones > 0}"
+                   th:text="${#numbers.formatInteger(curso.numeroValoraciones, 1, 'POINT')} + ' valoraciones en total'">
+                    0 valoraciones
+                </p>
+                <p class="dato-suave" th:if="${totalApp > 0}">
+                    Alumnos de esta aplicación:
+                    <strong th:text="${#numbers.formatDecimal(mediaApp, 1, 2)}">0</strong> de 5
+                    (<span th:text="${totalApp}">0</span>
+                    <span th:text="${totalApp == 1 ? 'valoración' : 'valoraciones'}">valoraciones</span>)
+                </p>
+                <p class="dato-suave" th:if="${miPuntuacion != null}">
+                    Tu valoración: <strong th:text="${miPuntuacion}">0</strong> de 5
+                </p>
+            </div>
+
+            <div class="tarjeta">
+                <h2>Ficha del curso</h2>
+                <dl class="ficha">
+                    <div>
+                        <dt>Profesor</dt>
+                        <dd th:text="${profesorNombre != null ? profesorNombre : 'Sin asignar'}">Profesor</dd>
+                    </div>
+                    <div th:unless="${instructores.isEmpty()}">
+                        <dt>Instructores</dt>
+                        <dd th:text="${#strings.listJoin(instructores, ', ')}">Instructores</dd>
+                    </div>
+                    <div>
+                        <dt>Idioma</dt>
+                        <dd th:text="${#strings.isEmpty(curso.idioma) ? '—' : curso.idioma}">Idioma</dd>
+                    </div>
+                    <div>
+                        <dt>Duración</dt>
+                        <dd th:text="${#strings.isEmpty(curso.duracion) ? '—' : curso.duracion}">Duración</dd>
+                    </div>
+                    <div>
+                        <dt>Nivel</dt>
+                        <dd th:text="${#strings.isEmpty(curso.nivel) ? '—' : curso.nivel}">Nivel</dd>
+                    </div>
+                    <div>
+                        <dt>Tipo</dt>
+                        <dd th:text="${#strings.isEmpty(curso.tipoCurso) ? '—' : curso.tipoCurso}">Tipo</dd>
+                    </div>
+                    <div>
+                        <dt>Plataforma</dt>
+                        <dd th:text="${#strings.isEmpty(curso.plataforma) ? '—' : curso.plataforma}">Plataforma</dd>
+                    </div>
+                    <div th:if="${curso.numeroVisualizaciones != null}">
+                        <dt>Visualizaciones</dt>
+                        <dd th:text="${#numbers.formatInteger(curso.numeroVisualizaciones, 1, 'POINT')}">0</dd>
+                    </div>
+                </dl>
+                <p th:unless="${#strings.isEmpty(curso.url)}" class="dato-suave">
+                    <a th:href="${curso.url}" target="_blank" rel="noopener noreferrer">
+                        Ver en la plataforma original
+                    </a>
+                </p>
+            </div>
+
+            <div class="tarjeta">
+                <h2>Tu inscripción</h2>
+
+                <div th:if="${inscrito}">
+                    <p class="dato-suave" th:text="${inscripcion.estado.name() == 'COMPLETADO' ? 'Completado'
+                                                     : (inscripcion.estado.name() == 'EN_CURSO' ? 'En curso' : 'Inscrito')}">
+                        Estado
+                    </p>
+                    <div class="progreso">
+                        <div class="progreso__pista">
+                            <div class="progreso__trazo"
+                                 th:style="'width:' + ${inscripcion.progreso} + '%'"></div>
+                        </div>
+                        <span class="progreso__texto" th:text="${inscripcion.progreso} + ' %'">0 %</span>
+                    </div>
+                    <p class="acciones">
+                        <a class="boton"
+                           th:href="@{/alumno/cursos/{id}/materiales(id=${curso.id})}">Ver materiales</a>
+                        <a class="boton boton--secundario" th:if="${puedeValorar}"
+                           th:href="@{/alumno/cursos/{id}/valorar(id=${curso.id})}"
+                           th:text="${miPuntuacion != null ? 'Cambiar mi valoración' : 'Valorar curso'}">Valorar curso</a>
+                    </p>
+                </div>
+
+                <form th:unless="${inscrito}" method="post"
+                      th:action="@{/alumno/cursos/{id}/inscribirse(id=${curso.id})}">
+                    <p class="dato-suave">Todavía no estás inscrito en este curso.</p>
+                    <button type="submit" class="boton">Inscribirme en este curso</button>
+                </form>
+            </div>
+
+        </aside>
+    </div>
+
+</main>
+</body>
+</html>
